@@ -1,0 +1,162 @@
+# PoCX Miner Configuration
+#
+# Transport Types:
+#   - http:  HTTP transport (default)
+#   - https: HTTPS transport (for remote pools)
+#   - ipc:   IPC transport (Unix socket / Windows named pipe)
+#
+# Authentication Types:
+#   - none:      No authentication (for open pools or testing)
+#   - user_pass: Username/password (Basic auth)
+#   - cookie:    Bitcoin Core cookie file (requires cookie_path)
+#
+# Submission Modes:
+#   - wallet: Solo mining - submits best deadline globally (for local node)
+#   - pool:   Pool mining - submits per-account (for mining pools)
+#
+# Cookie Paths:
+#   Windows: C:\Users\<user>\AppData\Local\Bitcoin-PoCX\testnet\.cookie
+#   Linux:   ~/.bitcoin-pocx/testnet/.cookie
+#   macOS:   ~/Library/Application Support/Bitcoin-PoCX/testnet/.cookie
+#
+# IPC Paths:
+#   Unix:    /home/user/.bitcoin-pocx/testnet/bitcoind.sock
+#   Windows: \\.\pipe\bitcoin-pocx-testnet
+
+chains:
+  # Solo mining via local Bitcoin-PoCX node (testnet) - HTTP
+  - name: 'Bitcoin-PoCX Testnet'
+    rpc_transport: http
+    rpc_host: '127.0.0.1'
+    rpc_port: 18332
+    rpc_auth:
+      type: cookie
+      # Windows:
+      cookie_path: 'C:\Users\YourName\AppData\Local\Bitcoin-PoCX\testnet\.cookie'
+      # Linux:
+      # cookie_path: '/home/yourname/.bitcoin-pocx/testnet/.cookie'
+    block_time_seconds: 120
+    submission_mode: wallet
+    # Optional: Chain-level quality limit (only submit if quality < this value)
+    # target_quality: 1000000
+    # Optional: Per-account overrides (account = hex-encoded payload from plot filename)
+    # accounts:
+    #   - account: '0123456789abcdef...'
+    #     target_quality: 500000  # Account-specific quality limit
+
+  # Solo mining via IPC socket (Unix - faster than HTTP for local node)
+  # - name: 'Bitcoin-PoCX IPC'
+  #   rpc_transport: ipc
+  #   ipc_path: '/home/yourname/.bitcoin-pocx/testnet/bitcoind.sock'
+  #   rpc_auth:
+  #     type: cookie
+  #     cookie_path: '/home/yourname/.bitcoin-pocx/testnet/.cookie'
+  #   block_time_seconds: 120
+  #   submission_mode: wallet
+
+  # Solo mining via IPC (Windows named pipe)
+  # - name: 'Bitcoin-PoCX IPC (Windows)'
+  #   rpc_transport: ipc
+  #   ipc_path: '\\.\pipe\bitcoin-pocx-testnet'
+  #   rpc_auth:
+  #     type: cookie
+  #     cookie_path: 'C:\Users\YourName\AppData\Local\Bitcoin-PoCX\testnet\.cookie'
+  #   block_time_seconds: 120
+  #   submission_mode: wallet
+
+  # Solo mining via local Bitcoin-PoCX node (mainnet)
+  # - name: 'Bitcoin-PoCX Mainnet'
+  #   rpc_transport: http
+  #   rpc_host: '127.0.0.1'
+  #   rpc_port: 8332
+  #   rpc_auth:
+  #     type: cookie
+  #     # Windows:
+  #     cookie_path: 'C:\Users\YourName\AppData\Local\Bitcoin-PoCX\.cookie'
+  #     # Linux:
+  #     # cookie_path: '/home/yourname/.bitcoin-pocx/.cookie'
+  #   block_time_seconds: 120
+  #   submission_mode: wallet
+
+  # Pool mining with Basic auth
+  # - name: 'PoCX Pool'
+  #   rpc_transport: https
+  #   rpc_host: 'pool.pocx.io'
+  #   rpc_port: 443
+  #   rpc_auth:
+  #     type: user_pass
+  #     username: 'miner'
+  #     password: 'your-password-here'
+  #   block_time_seconds: 120
+  #   submission_mode: pool
+
+  # Pool mining without authentication (open pool)
+  # - name: 'Community Pool'
+  #   rpc_transport: http
+  #   rpc_host: 'pool.example.com'
+  #   rpc_port: 8080
+  #   rpc_auth:
+  #     type: none
+  #   block_time_seconds: 120
+  #   submission_mode: pool
+
+  # Local node with RPC username/password (bitcoin.conf: rpcuser/rpcpassword)
+  # - name: 'Local Node (RPC Auth)'
+  #   rpc_transport: http
+  #   rpc_host: '127.0.0.1'
+  #   rpc_port: 18332
+  #   rpc_auth:
+  #     type: user_pass
+  #     username: 'rpcuser'
+  #     password: 'rpcpassword'
+  #   block_time_seconds: 120
+  #   submission_mode: wallet
+
+  # Local node with no auth (node started with -miningserver to disable auth for mining RPC)
+  # - name: 'Local Node (No Auth)'
+  #   rpc_transport: http
+  #   rpc_host: '127.0.0.1'
+  #   rpc_port: 18332
+  #   rpc_auth:
+  #     type: none
+  #   block_time_seconds: 120
+  #   submission_mode: wallet
+
+# Network settings
+get_mining_info_interval: 1000   # Poll interval in ms (default: 1000)
+timeout: 5000                    # Request timeout in ms (default: 5000)
+
+# Plot directories - add all drives containing .pocx plot files
+plot_dirs:
+  - 'D:\'
+  # - 'E:\'
+  # - 'F:\'
+  # - '/mnt/plots'              # Linux example
+
+# HDD settings
+hdd_use_direct_io: true          # Bypass OS cache (default: true)
+hdd_wakeup_after: 30             # Wake HDD after idle seconds (default: 30, 0=disabled)
+hdd_read_cache_in_warps: 16      # Read buffer size in warps (default: 16)
+
+# Mining settings
+enable_on_the_fly_compression: true  # Compress uncompressed plots while mining (default: true)
+
+# CPU settings
+cpu_threads: 0                   # 0 = auto-detect (default: all logical cores)
+cpu_thread_pinning: true         # Pin threads to cores (default: true)
+
+# Display settings
+show_progress: true              # Show progress bar (default: true)
+
+# Benchmark mode (for testing)
+benchmark: 'disabled'            # Options: disabled, I/O, CPU
+
+# Logging
+console_log_level: 'info'        # Options: off, error, warn, info, debug, trace
+logfile_log_level: 'warn'        # Options: off, error, warn, info, debug, trace
+logfile_max_count: 10            # Max log files to keep
+logfile_max_size: 20             # Max size per log file in MiB
+
+# Log format patterns
+console_log_pattern: "{({d(%H:%M:%S)} [{l}]):16.16} {m}{n}"
+logfile_log_pattern: "{({d(%Y-%m-%d %H:%M:%S)} [{l}]):26.26} {m}{n}"
